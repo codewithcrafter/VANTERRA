@@ -1,0 +1,211 @@
+/* ==========================================================================
+   VANTERRA — Integrated Facility Solutions
+   Responsive Breakpoints (1920px down to 360px)
+   ========================================================================== */
+
+@media (min-width: 1440px) {
+  :root {
+    --container-max: 1380px;
+  }
+}
+
+/* Laptop / Small Desktop (<= 1180px) */
+@media (max-width: 1180px) {
+  .hero-dock-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .hero-dock-item {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .mosaic-card,
+  .mosaic-card--wide,
+  .mosaic-card--medium,
+  .mosaic-card--half {
+    grid-column: span 6;
+  }
+
+  .mosaic-card:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .process-stepper {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pillar-card,
+  .pillar-card--span3 {
+    grid-column: span 6;
+  }
+
+  .pillar-card:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .about-dossier-layout {
+    grid-template-columns: 220px minmax(0, 1fr);
+  }
+}
+
+/* Tablet Landscape & Portrait (<= 960px) */
+@media (max-width: 960px) {
+  :root {
+    --header-height: 76px;
+  }
+
+  .primary-nav {
+    display: none;
+  }
+
+  .nav-toggle {
+    display: inline-flex;
+  }
+
+  .hero-cinema-layout,
+  .page-hero-inner,
+  .about-layered-grid,
+  .sector-explorer,
+  .vm-grid,
+  .commitment-box,
+  .about-dossier-layout,
+  .split-grid,
+  .standards-grid,
+  .service-detail-grid,
+  .contact-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sector-tab-list {
+    border-right: none;
+    border-bottom: var(--border-grey);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .about-rail {
+    position: static;
+  }
+
+  .service-detail-grid--reverse .service-detail-media {
+    order: 0;
+  }
+
+  .footer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .footer-brand-col {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Tablet Small & Large Mobile (<= 768px) */
+@media (max-width: 768px) {
+  .hero-cinema {
+    min-height: auto;
+  }
+
+  .hero-dock-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .about-highlights-strip {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .mosaic-card,
+  .mosaic-card--wide,
+  .mosaic-card--medium,
+  .mosaic-card--half,
+  .mosaic-card:last-child {
+    grid-column: 1 / -1;
+    min-height: 360px;
+  }
+
+  .sector-tab-list,
+  .process-stepper,
+  .meaning-monument,
+  .service-detail-bullets,
+  .form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .services-search-wrap {
+    width: 100%;
+  }
+
+  .pillar-card,
+  .pillar-card--span3,
+  .pillar-card:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .cta-band {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* Mobile Viewports (430px, 390px, 360px) */
+@media (max-width: 480px) {
+  :root {
+    --header-height: 70px;
+    --container-gutter: 1.125rem;
+  }
+
+  .brand-logo-img {
+    width: 144px;
+    height: 48px;
+  }
+
+  .hero-dock-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hero-actions {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .hero-actions .btn {
+    width: 100%;
+  }
+
+  .about-photo-stage {
+    padding: 0 0.85rem 0.85rem 0;
+  }
+
+  .about-photo-badge {
+    left: 0.75rem;
+    bottom: 1.65rem;
+    font-size: 0.65rem;
+    padding: 0.6rem 0.85rem;
+  }
+
+  .section-header-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .services-jump-link {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .footer-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .footer-brand-img {
+    width: 198px;
+    height: 66px;
+  }
+
+  .back-to-top {
+    right: 1rem;
+    bottom: 1rem;
+    width: 42px;
+    height: 42px;
+  }
+}

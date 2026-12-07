@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Services | VANTERRA – Integrated Facility Solutions</title>
+  <meta name="description" content="Explore all seven service categories of Vanterra Integrated Facility Solutions: Manpower, Security, Fire & Safety, Integrated Facility Management, Housekeeping, Engineering & Maintenance, and Building Construction.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header id="siteHeader" class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand-link" aria-label="VANTERRA — Integrated Facility Solutions Home">
+        <img
+          src="assets/logo/vanterra-logo.jpg"
+          alt="VANTERRA — Integrated Facility Solutions"
+          class="brand-logo-img"
+          width="174"
+          height="58"
+        >
+      </a>
+
+      <nav class="primary-nav" aria-label="Primary Navigation">
+        <ul class="nav-list">
+          <li><a href="index.html" class="nav-link">Home</a></li>
+          <li><a href="about.html" class="nav-link">About Us</a></li>
+          <li><a href="services.html" class="nav-link is-active" aria-current="page">Services</a></li>
+          <li><a href="contact.html" class="nav-link">Contact Us</a></li>
+        </ul>
+      </nav>
+
+      <button
+        id="navToggle"
+        class="nav-toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="mobileDrawer"
+        aria-label="Open navigation menu"
+      >
+        <span class="nav-toggle-lines" aria-hidden="true">
+          <span></span>
+          <span></span>
+          <span></span>
+        </span>
+      </button>
+    </div>
+    <div id="scrollProgress" class="scroll-progress" aria-hidden="true"></div>
+  </header>
+
+  <div id="mobileDrawer" class="mobile-drawer" aria-hidden="true">
+    <nav aria-label="Mobile Navigation">
+      <ul class="mobile-nav-list">
+        <li><a href="index.html" class="mobile-nav-link">Home</a></li>
+        <li><a href="about.html" class="mobile-nav-link">About Us</a></li>
+        <li><a href="services.html" class="mobile-nav-link is-active" aria-current="page">Services</a></li>
+        <li><a href="contact.html" class="mobile-nav-link">Contact Us</a></li>
+      </ul>
+    </nav>
+    <div class="mobile-drawer-footer">
+      VANTERRA — Integrated Facility Solutions
+    </div>
+  </div>
+
+  <main id="main-content">
+    <section class="page-hero arch-grid-bg" aria-labelledby="services-page-heading">
+      <div class="container page-hero-inner">
+        <div>
+          <span class="eyebrow eyebrow--gold">VANTERRA — Integrated Facility Solutions</span>
+          <h1 id="services-page-heading" class="page-hero-title">Our Services</h1>
+        </div>
+        <p class="page-hero-lead">
+          We aim to bridge the gap between skilled manpower, operational excellence and infrastructure development by providing reliable, efficient and customised solutions across residential, commercial, corporate, hospitality, industrial and institutional sectors.
+        </p>
+      </div>
+    </section>
+
+    <!-- Interactive Service Filter & Live Search Toolbar -->
+    <div class="services-toolbar" aria-label="Filter and search services">
+      <div class="container services-toolbar-inner">
+        <div class="services-filter-group" role="group" aria-label="Filter by service division">
+          <button type="button" class="filter-btn is-active" data-service-filter="all">All 7 Services</button>
+          <button type="button" class="filter-btn" data-service-filter="workforce">Workforce &amp; Security</button>
+          <button type="button" class="filter-btn" data-service-filter="facility">Facility &amp; Hygiene</button>
+          <button type="button" class="filter-btn" data-service-filter="engineering">Engineering &amp; Construction</button>
+        </div>
+
+        <div class="services-search-wrap">
+          <svg class="services-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>
+          </svg>
+          <label for="serviceSearchInput" class="skip-link">Search services</label>
+          <input
+            id="serviceSearchInput"
+            type="search"
+            class="services-search-input"
+            placeholder="Search capabilities (e.g. HVAC, fire, civil)..."
+          >
+        </div>
+      </div>
+    </div>
+
+    <nav class="services-nav-strip" aria-label="Service Categories">
+      <div class="container">
+        <ul class="services-jump-list">
+          <li><a href="#service-01" class="services-jump-link">01. Manpower Solutions</a></li>
+          <li><a href="#service-02" class="services-jump-link">02. Security Services</a></li>
+          <li><a href="#service-03" class="services-jump-link">03. Fire &amp; Safety Services</a></li>
+          <li><a href="#service-04" class="services-jump-link">04. Integrated Facility Management</a></li>
+          <li><a href="#service-05" class="services-jump-link">05. Housekeeping &amp; Cleaning Services</a></li>
+          <li><a href="#service-06" class="services-jump-link">06. Engineering &amp; Maintenance Services</a></li>
+          <li><a href="#service-07" class="services-jump-link">07. Building Construction &amp; Infrastructure Development</a></li>
+        </ul>
+      </div>
+    </nav>
+
+    <div id="servicesEmptyState" class="container services-empty-state" role="status">
+      <h2 class="section-title" style="font-size: 1.5rem; margin-bottom: 0.75rem;">No Matching Services Found</h2>
+      <p class="body-text" style="margin-inline: auto; margin-bottom: 1.25rem;">
+        No service vertical matched your current search or filter criteria. Reset filters to view all seven divisions.
+      </p>
+      <button id="resetServiceFilters" type="button" class="btn btn--primary">Show All 7 Services</button>
+    </div>
+
+    <!-- 01. Manpower Solutions -->
+    <section id="service-01" class="section section--white service-detail-section" data-service-category="workforce" aria-labelledby="service-01-heading">
+      <div class="container">
+        <div class="service-detail-grid">
+          <div data-reveal>
+            <span class="service-detail-num">01</span>
+            <h2 id="service-01-heading" class="service-detail-title">01. Manpower Solutions</h2>
+            <p class="service-detail-lead">
+              Dependable site performance begins with qualified, disciplined people. Vanterra recruits, screens, and manages multi-tier operational teams tailored to shift schedules, compliance standards, and peak operational demands.
+            </p>
+            <ul class="service-detail-bullets">
+              <li>Skilled, semi-skilled and unskilled manpower</li>
+              <li>Technical and non-technical staffing</li>
+              <li>Administrative and operational support</li>
+              <li>Contractual workforce management</li>
+              <li>Hospitality and support personnel</li>
+            </ul>
+            <div class="service-meta-row">
+              <span class="service-sector-pill">Corporate Offices</span>
+              <span class="service-sector-pill">Industrial Plants</span>
+              <span class="service-sector-pill">Hospitality</span>
+            </div>
+            <a href="contact.html?service=01.%20Manpower%20Solutions" class="btn btn--primary">Enquire About Manpower Solutions</a>
+          </div>
+          <div class="service-dossier-frame service-detail-media" data-reveal>
+            <figure class="media-frame">
+              <img
+                src="assets/images/service-manpower.jpg"
+                alt="Skilled technical and administrative manpower team in a corporate facility"
+                width="1200"
+                height="896"
+              >
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02. Security Services -->
+    <section id="service-02" class="section section--offwhite arch-grid-light service-detail-section" data-service-category="workforce" aria-labelledby="service-02-heading">
+      <div class="container">
+        <div class="service-detail-grid service-detail-grid--reverse">
+          <div data-reveal>
+            <span class="service-detail-num">02</span>
+            <h2 id="service-02-heading" class="service-detail-title">02. Security Services</h2>
+            <p class="service-detail-lead">
+              Protecting people, physical assets, and sensitive premises requires trained vigilance and structured gate protocols. Our uniformed security personnel maintain order, screen visitor access, and coordinate seamlessly with surveillance teams.
+            </p>
+            <ul class="service-detail-bullets">
+              <li>Security guards and supervisors</li>
+              <li>Residential, corporate and industrial security</li>
+              <li>Access control and surveillance support</li>
+              <li>Event security and visitor management</li>
+              <li>Security operations management</li>
+            </ul>
+            <div class="service-meta-row">
+              <span class="service-sector-pill">Residential Estates</span>
+              <span class="service-sector-pill">Commercial Towers</span>
+              <span class="service-sector-pill">Industrial Parks</span>
+            </div>
+            <a href="contact.html?service=02.%20Security%20Services" class="btn btn--primary">Enquire About Security Services</a>
+          </div>
+          <div class="service-dossier-frame service-detail-media" data-reveal>
+            <figure class="media-frame">
+              <img
+                src="assets/images/service-security.jpg"
+                alt="Uniformed corporate security guard at a modern building access control lobby"
+                width="1200"
+                height="896"
+                loading="lazy"
+              >
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03. Fire & Safety Services -->
+    <section id="service-03" class="section section--white service-detail-section" data-service-category="workforce facility" aria-labelledby="service-03-heading">
+      <div class="container">
+        <div class="service-detail-grid">
+          <div data-reveal>
+            <span class="service-detail-num">03</span>
+            <h2 id="service-03-heading" class="service-detail-title">03. Fire &amp; Safety Services</h2>
+            <p class="service-detail-lead">
+              Proactive fire readiness and occupational hazard control safeguard lives and statutory continuity. Vanterra combines trained safety officers, regular equipment checks, and practical evacuation drills across high-occupancy facilities.
+            </p>
+            <ul class="service-detail-bullets">
+              <li>Fire and safety personnel</li>
+              <li>Fire prevention and emergency preparedness</li>
+              <li>Firefighting system maintenance</li>
+              <li>Safety inspections and compliance support</li>
+              <li>Emergency response and evacuation training</li>
+            </ul>
+            <div class="service-meta-row">
+              <span class="service-sector-pill">High-Rise Buildings</span>
+              <span class="service-sector-pill">Manufacturing</span>
+              <span class="service-sector-pill">Institutions</span>
+            </div>
+            <a href="contact.html?service=03.%20Fire%20%26%20Safety%20Services" class="btn btn--primary">Enquire About Fire &amp; Safety</a>
+          </div>
+          <div class="service-dossier-frame service-detail-media" data-reveal>
+            <figure class="media-frame">
+              <img
+                src="assets/images/service-fire-safety.jpg"
+                alt="Fire and safety officer inspecting commercial firefighting pipework and pressure gauges"
+                width="1200"
+                height="896"
+                loading="lazy"
+              >
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04. Integrated Facility Management -->
+    <section id="service-04" class="section section--offwhite arch-grid-light service-detail-section" data-service-category="facility" aria-labelledby="service-04-heading">
+      <div class="container">
+        <div class="service-detail-grid service-detail-grid--reverse">
+          <div data-reveal>
+            <span class="service-detail-num">04</span>
+            <h2 id="service-04-heading" class="service-detail-title">04. Integrated Facility Management</h2>
+            <p class="service-detail-lead">
+              Managing multiple contractors slows decisions and fragments accountability. Our Integrated Facility Management division consolidates technical engineering, soft services, vendor coordination, and daily building operations under one unified governance structure.
+            </p>
+            <ul class="service-detail-bullets">
+              <li>Residential and commercial facility management</li>
+              <li>Technical and soft services management</li>
+              <li>Building operations management</li>
+              <li>Vendor and resource management</li>
+              <li>Integrated property management</li>
+            </ul>
+            <div class="service-meta-row">
+              <span class="service-sector-pill">IT &amp; Business Parks</span>
+              <span class="service-sector-pill">Mixed-Use Developments</span>
+              <span class="service-sector-pill">Townships</span>
+            </div>
+            <a href="contact.html?service=04.%20Integrated%20Facility%20Management" class="btn btn--primary">Enquire About Facility Management</a>
+          </div>
+          <div class="service-dossier-frame service-detail-media" data-reveal>
+            <figure class="media-frame">
+              <img
+                src="assets/images/service-ifm.jpg"
+                alt="Modern commercial corporate lobby with integrated building operations control desk"
+                width="1200"
+                height="896"
+                loading="lazy"
+              >
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05. Housekeeping & Cleaning Services -->
+    <section id="service-05" class="section section--white service-detail-section" data-service-category="facility" aria-labelledby="service-05-heading">
+      <div class="container">
+        <div class="service-detail-grid">
+          <div data-reveal>
+            <span class="service-detail-num">05</span>
+            <h2 id="service-05-heading" class="service-detail-title">05. Housekeeping &amp; Cleaning Services</h2>
+            <p class="service-detail-lead">
+              Clean, hygienic environments reinforce occupant well-being and organisational credibility. We deploy systematic daily housekeeping schedules alongside specialised deep sanitisation, industrial floor care, façade cleaning, and responsible waste handling.
+            </p>
+            <ul class="service-detail-bullets">
+              <li>Professional housekeeping</li>
+              <li>Residential and commercial cleaning</li>
+              <li>Deep cleaning and sanitisation</li>
+              <li>Industrial cleaning</li>
+              <li>Façade cleaning and upkeep</li>
+              <li>Waste management support</li>
+            </ul>
+            <div class="service-meta-row">
+              <span class="service-sector-pill">Corporate Lobbies</span>
+              <span class="service-sector-pill">Hospitality</span>
+              <span class="service-sector-pill">Healthcare &amp; Retail</span>
+            </div>
+            <a href="contact.html?service=05.%20Housekeeping%20%26%20Cleaning%20Services" class="btn btn--primary">Enquire About Housekeeping</a>
+          </div>
+          <div class="service-dossier-frame service-detail-media" data-reveal>
+            <figure class="media-frame">
+              <img
+                src="assets/images/service-housekeeping.jpg"
+                alt="Commercial housekeeping professional maintaining a clean corporate lobby"
+                width="1200"
+                height="896"
+                loading="lazy"
+              >
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06. Engineering & Maintenance Services -->
+    <section id="service-06" class="section section--offwhite arch-grid-light service-detail-section" data-service-category="engineering" aria-labelledby="service-06-heading">
+      <div class="container">
+        <div class="service-detail-grid service-detail-grid--reverse">
+          <div data-reveal>
+            <span class="service-detail-num">06</span>
+            <h2 id="service-06-heading" class="service-detail-title">06. Engineering &amp; Maintenance Services</h2>
+            <p class="service-detail-lead">
+              Critical mechanical, electrical, HVAC, and plumbing assets require disciplined preventive schedules to eliminate costly breakdowns. Our technicians maintain continuous operational uptime through annual maintenance programmes and rapid corrective interventions.
+            </p>
+            <ul class="service-detail-bullets">
+              <li>Electrical and mechanical maintenance</li>
+              <li>HVAC operations and maintenance</li>
+              <li>Plumbing and civil maintenance</li>
+              <li>Preventive and corrective maintenance</li>
+              <li>Annual maintenance services</li>
+              <li>Building infrastructure upkeep</li>
+            </ul>
+            <div class="service-meta-row">
+              <span class="service-sector-pill">Commercial Campuses</span>
+              <span class="service-sector-pill">Industrial Utilities</span>
+              <span class="service-sector-pill">Institutions</span>
+            </div>
+            <a href="contact.html?service=06.%20Engineering%20%26%20Maintenance%20Services" class="btn btn--primary">Enquire About Engineering Services</a>
+          </div>
+          <div class="service-dossier-frame service-detail-media" data-reveal>
+            <figure class="media-frame">
+              <img
+                src="assets/images/service-engineering.jpg"
+                alt="Mechanical and electrical maintenance engineer inspecting commercial HVAC equipment"
+                width="1200"
+                height="896"
+                loading="lazy"
+              >
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 07. Building Construction & Infrastructure Development -->
+    <section id="service-07" class="section section--white service-detail-section" data-service-category="engineering" aria-labelledby="service-07-heading">
+      <div class="container">
+        <div class="service-detail-grid">
+          <div data-reveal>
+            <span class="service-detail-num">07</span>
+            <h2 id="service-07-heading" class="service-detail-title">07. Building Construction &amp; Infrastructure Development</h2>
+            <p class="service-detail-lead">
+              Beyond daily operations, Vanterra executes structural works, commercial and residential builds, interior fit-outs, and complete property restorations—delivering durable infrastructure aligned with timeline and quality benchmarks.
+            </p>
+            <ul class="service-detail-bullets">
+              <li>Residential and commercial construction</li>
+              <li>Civil and structural works</li>
+              <li>Interior fit-out and renovation</li>
+              <li>Infrastructure development</li>
+              <li>Construction and project management</li>
+              <li>Building refurbishment and restoration</li>
+            </ul>
+            <div class="service-meta-row">
+              <span class="service-sector-pill">New Builds</span>
+              <span class="service-sector-pill">Commercial Fit-Outs</span>
+              <span class="service-sector-pill">Restoration Projects</span>
+            </div>
+            <a href="contact.html?service=07.%20Building%20Construction%20%26%20Infrastructure%20Development" class="btn btn--primary">Enquire About Construction Services</a>
+          </div>
+          <div class="service-dossier-frame service-detail-media" data-reveal>
+            <figure class="media-frame">
+              <img
+                src="assets/images/service-construction.jpg"
+                alt="Commercial building construction and civil infrastructure engineering site"
+                width="1200"
+                height="896"
+                loading="lazy"
+              >
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Service Delivery FAQs -->
+    <section class="section section--offwhite arch-grid-light" aria-labelledby="services-faq-heading">
+      <div class="container">
+        <div class="section-header-row section-header-row--light" data-reveal>
+          <div>
+            <span class="eyebrow">Service Guidance</span>
+            <h2 id="services-faq-heading" class="section-title">Frequently Asked Questions</h2>
+          </div>
+        </div>
+
+        <div class="faq-list" data-reveal>
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false" aria-controls="sfaq-1">
+              <span>Can we combine multiple Vanterra services under one single-partner contract?</span>
+              <span class="faq-icon" aria-hidden="true">+</span>
+            </button>
+            <div id="sfaq-1" class="faq-panel">
+              Yes. Clients regularly bundle Manpower, Security, Housekeeping, Fire &amp; Safety, and Engineering &amp; Maintenance under our Integrated Facility Management model so site supervision, reporting, and accountability remain unified.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false" aria-controls="sfaq-2">
+              <span>Does Vanterra support both ongoing annual maintenance and standalone construction or fit-out projects?</span>
+              <span class="faq-icon" aria-hidden="true">+</span>
+            </button>
+            <div id="sfaq-2" class="faq-panel">
+              Yes. You can engage Vanterra strictly for ongoing annual facility operations and preventive maintenance, strictly for civil construction, fit-out, or refurbishment, or as a seamless transition from project build into full post-handover operations.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false" aria-controls="sfaq-3">
+              <span>Which property types and industry sectors does Vanterra serve?</span>
+              <span class="faq-icon" aria-hidden="true">+</span>
+            </button>
+            <div id="sfaq-3" class="faq-panel">
+              Our solutions are customised for residential communities, commercial offices, corporate campuses, hospitality venues, industrial plants, and institutional buildings across India, regardless of operational scale.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--white" aria-labelledby="services-cta-heading">
+      <div class="container">
+        <div class="cta-band arch-grid-bg" data-reveal>
+          <div>
+            <span class="eyebrow eyebrow--gold">VANTERRA — Integrated Facility Solutions</span>
+            <h2 id="services-cta-heading" class="cta-band-title">One Partner. Multiple Solutions. Endless Possibilities.</h2>
+          </div>
+          <a href="contact.html" class="btn btn--gold">Contact Us</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand-col">
+          <a href="index.html" class="footer-brand-link" aria-label="VANTERRA — Integrated Facility Solutions">
+            <img
+              src="assets/logo/vanterra-logo.jpg"
+              alt="VANTERRA — Integrated Facility Solutions"
+              class="footer-brand-img"
+              width="240"
+              height="80"
+              loading="lazy"
+            >
+          </a>
+          <p class="footer-brand-subtitle">Integrated Facility Solutions</p>
+          <p class="footer-intro">
+            Vanterra Integrated Facility Solutions is a multidisciplinary service provider committed to delivering comprehensive manpower, facility management, safety, maintenance and construction solutions under one roof.
+          </p>
+        </div>
+
+        <div>
+          <h3 class="footer-heading">Quick Links</h3>
+          <ul class="footer-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="about.html">About Us</a></li>
+            <li><a href="services.html">Services</a></li>
+            <li><a href="contact.html">Contact Us</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="footer-heading">Our Services</h3>
+          <ul class="footer-links">
+            <li><a href="services.html#service-01">01. Manpower Solutions</a></li>
+            <li><a href="services.html#service-02">02. Security Services</a></li>
+            <li><a href="services.html#service-03">03. Fire &amp; Safety Services</a></li>
+            <li><a href="services.html#service-04">04. Integrated Facility Management</a></li>
+            <li><a href="services.html#service-05">05. Housekeeping &amp; Cleaning Services</a></li>
+            <li><a href="services.html#service-06">06. Engineering &amp; Maintenance Services</a></li>
+            <li><a href="services.html#service-07">07. Building Construction &amp; Infrastructure Development</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p>&copy; 2026 VANTERRA — Integrated Facility Solutions. All rights reserved.</p>
+        <p>One Partner. Multiple Solutions. Endless Possibilities.</p>
+      </div>
+    </div>
+  </footer>
+
+  <button id="backToTop" class="back-to-top" type="button" aria-label="Back to top">
+    <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+      <path d="M9 14V4M4.5 8.5L9 4l4.5 4.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="square"/>
+    </svg>
+  </button>
+
+  <script src="js/main.js"></script>
+</body>
+</html>
