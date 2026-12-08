@@ -1,23 +1,24 @@
 /* ==========================================================================
    VANTERRA — Integrated Facility Services
-   Corporate Blue & Light-Grey Architectural Design System
+   Soft Ice-Blue & Corporate Navy Architectural Design System
    ========================================================================== */
 
 :root {
-  /* Client-Approved Corporate Blue Palette */
+  /* Corporate Blue & Soft Ice-Blue Palette */
   --color-blue: #244B78;
   --color-blue-hover: #1C3C62;
   --color-navy: #172F4D;
   --color-navy-deep: #10233B;
   --color-obsidian: #010717; /* Seamless match for exact uploaded logo background */
-  --color-light-grey: #F1F4F7;
-  --color-cool-white: #FAFBFC;
-  --color-soft-blue: #E8EFF7;
+  --color-ice-blue: #EAF1F8;
+  --color-light-grey: #DFE8F2; /* Soft Blue Grey */
+  --color-cool-white: #F1F5FA; /* Cool Mist */
+  --color-soft-blue: #DFE8F2;
   --color-charcoal: #263342;
-  --color-charcoal-soft: #4A5868;
+  --color-charcoal-soft: #465567;
   --color-white: #FFFFFF;
-  --color-border: #DCE3EC;
-  --color-soft-blue-line: rgba(36, 75, 120, 0.22);
+  --color-border: #CBD7E6;
+  --color-soft-blue-line: rgba(36, 75, 120, 0.24);
   --color-error: #9B2C2C;
   --color-error-bg: #FDF2F2;
 
@@ -73,7 +74,7 @@ body {
   font-size: var(--text-base);
   line-height: 1.68;
   color: var(--color-charcoal);
-  background-color: var(--color-white);
+  background-color: var(--color-ice-blue);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: clip;
@@ -153,7 +154,7 @@ textarea {
 }
 
 .section--white {
-  background-color: var(--color-white);
+  background-color: var(--color-ice-blue);
 }
 
 .section--coolwhite {
@@ -175,16 +176,16 @@ textarea {
 
 .arch-grid-bg {
   background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
-  background-size: 64px 64px;
+    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 72px 72px;
 }
 
 .arch-grid-light {
   background-image:
-    linear-gradient(to right, rgba(36, 75, 120, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(36, 75, 120, 0.04) 1px, transparent 1px);
-  background-size: 64px 64px;
+    linear-gradient(to right, rgba(36, 75, 120, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(36, 75, 120, 0.03) 1px, transparent 1px);
+  background-size: 72px 72px;
 }
 
 /* Editorial Typography */
@@ -1089,7 +1090,7 @@ textarea {
 }
 
 .sector-badge-card {
-  background-color: var(--color-cool-white);
+  background-color: var(--color-white);
   border: var(--border-grey);
   border-top: 3px solid var(--color-blue);
   padding: 1.25rem 1.15rem;
@@ -1100,7 +1101,7 @@ textarea {
 }
 
 .sector-badge-card:hover {
-  background-color: var(--color-soft-blue);
+  background-color: var(--color-cool-white);
   border-color: var(--color-blue);
   transform: translateY(-2px);
   box-shadow: var(--shadow-soft);
@@ -1141,7 +1142,7 @@ textarea {
   display: flex;
   flex-direction: column;
   border-right: var(--border-grey);
-  background-color: var(--color-light-grey);
+  background-color: var(--color-cool-white);
 }
 
 .sector-tab-btn {
@@ -1349,7 +1350,7 @@ textarea {
 .meaning-banner {
   margin-top: 1.75rem;
   padding: 1.65rem 2rem;
-  background-color: var(--color-soft-blue);
+  background-color: var(--color-cool-white);
   color: var(--color-charcoal);
   border: 1px solid var(--color-soft-blue-line);
   border-left: 4px solid var(--color-blue);
@@ -1378,10 +1379,11 @@ textarea {
 }
 
 .vm-panel--mission {
-  background-color: var(--color-light-grey);
+  background-color: var(--color-white);
   color: var(--color-charcoal);
   border: var(--border-grey);
   border-top: 4px solid var(--color-blue);
+  box-shadow: var(--shadow-soft);
 }
 
 .vm-panel-title {
@@ -1548,9 +1550,9 @@ textarea {
   justify-content: space-between;
   gap: 2rem;
   padding: clamp(2.25rem, 4vw, 3.25rem);
-  background-color: var(--color-soft-blue);
+  background-color: var(--color-white);
   color: var(--color-charcoal);
-  border: 1px solid var(--color-soft-blue-line);
+  border: 1px solid var(--color-border);
   border-left: 5px solid var(--color-blue);
   box-shadow: var(--shadow-soft);
 }
@@ -1883,7 +1885,7 @@ textarea {
 .service-detail-bullets li {
   position: relative;
   padding: 0.9rem 1rem 0.9rem 2rem;
-  background-color: var(--color-cool-white);
+  background-color: var(--color-white);
   border: var(--border-grey);
   border-left: 3px solid var(--color-blue);
   font-size: var(--text-sm);
@@ -1893,7 +1895,7 @@ textarea {
 }
 
 .section--lightgrey .service-detail-bullets li {
-  background-color: var(--color-white);
+  background-color: var(--color-cool-white);
 }
 
 .service-detail-bullets li::before {
@@ -2067,7 +2069,7 @@ textarea {
 
 .sector-radio-pill {
   padding: 0.45rem 0.85rem;
-  background-color: var(--color-light-grey);
+  background-color: var(--color-cool-white);
   border: var(--border-grey);
   border-radius: var(--radius-xs);
   font-family: var(--font-heading);
@@ -2197,10 +2199,10 @@ textarea.form-control {
 }
 
 .form-status--success {
-  background-color: #EDF6F0;
-  border: 1px solid rgba(25, 95, 58, 0.25);
-  border-left: 3.5px solid #1E6B43;
-  color: #164A2F;
+  background-color: var(--color-cool-white);
+  border: 1px solid rgba(36, 75, 120, 0.35);
+  border-left: 4px solid var(--color-blue);
+  color: var(--color-navy);
   font-weight: 600;
 }
 
