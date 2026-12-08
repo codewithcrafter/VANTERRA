@@ -308,18 +308,35 @@
   })();
 
   /**
-   * 11. Contact Page: URL Pre-selection, Sector Pill Selector, Char Counter & Validation
+   * 11. Contact Page: Google Sheets (Apps Script) Lead Integration + Validation
    */
+  const GOOGLE_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzafaAFzUTKpmZJ1bVF5dbaDAQ1zCZ7XyOXwUVJMLvoDOFciKoAlPgUqbJUw0B2EKuHsw/exec';
+  const TRUSTED_GAS_ORIGIN = /^https:\/\/([a-z0-9-]+\.)?(script\.google\.com|googleusercontent\.com)$/i;
+  const SUBMISSION_TIMEOUT_MS = 15000;
+
+  const MSG_LOADING = 'Submitting your enquiry...';
+  const MSG_SUCCESS = 'Thank you! Your enquiry has been submitted successfully. Our team will get in touch with you.';
+  const MSG_ERROR = 'Unable to submit your enquiry right now. Please try again.';
+
   const contactForm = document.getElementById('contactForm');
   if (contactForm) {
     const statusBox = document.getElementById('formStatus');
+    const submitBtn = document.getElementById('submitEnquiryBtn');
+    const submitFrame = document.getElementById('vanterraSubmitFrame');
+    const submissionIdField = document.getElementById('submissionIdField');
+    const clientOriginField = document.getElementById('clientOriginField');
+    const websiteHoneypot = document.getElementById('websiteField');
     const serviceSelect = document.getElementById('serviceInterest');
     const messageInput = document.getElementById('enquiryMessage');
     const charCounter = document.getElementById('messageCharCounter');
     const sectorInput = document.getElementById('propertySector');
     const sectorPills = document.querySelectorAll('[data-sector-pill]');
-    const copySummaryBtn = document.getElementById('copyEnquiryBtn');
-    let lastFormattedSummary = '';
+
+    let isSubmitting = false;
+    let activeSubmissionId = '';
+    let activeFingerprint = '';
+    let lastSubmittedFingerprint = '';
+    let submissionTimer = null;
 
     // Pre-select service when arriving from ?service=...
     (function preselectFromUrl() {
@@ -352,12 +369,15 @@
     });
 
     // Live character counter on message field
-    if (messageInput && charCounter) {
-      const updateCounter = function () {
+    function updateCharCounter() {
+      if (messageInput && charCounter) {
         charCounter.textContent = messageInput.value.length + ' / 1000 characters';
-      };
-      messageInput.addEventListener('input', updateCounter);
-      updateCounter();
+      }
+    }
+
+    if (messageInput && charCounter) {
+      messageInput.addEventListener('input', updateCharCounter);
+      updateCharCounter();
     }
 
     const fields = [
@@ -411,6 +431,59 @@
       }
     }
 
+    function showStatus(variant, text) {
+      if (!statusBox) return;
+      statusBox.className = 'form-status is-visible form-status--' + variant;
+      statusBox.textContent = text;
+    }
+
+    function setSubmittingState(submitting) {
+      isSubmitting = submitting;
+      if (submitBtn) {
+        submitBtn.disabled = submitting;
+        submitBtn.textContent = submitting ? MSG_LOADING : 'Submit Enquiry';
+      }
+    }
+
+    function finishSubmission(ok, messageText) {
+      if (submissionTimer) {
+        clearTimeout(submissionTimer);
+        submissionTimer = null;
+      }
+      setSubmittingState(false);
+
+      if (ok) {
+        lastSubmittedFingerprint = activeFingerprint;
+        showStatus('success', messageText || MSG_SUCCESS);
+        contactForm.reset();
+        sectorPills.forEach(function (p) {
+          p.classList.remove('is-selected');
+          p.setAttribute('aria-pressed', 'false');
+        });
+        if (sectorInput) {
+          sectorInput.value = '';
+        }
+        updateCharCounter();
+      } else {
+        showStatus('error', messageText || MSG_ERROR);
+      }
+      activeSubmissionId = '';
+    }
+
+    function isEndpointConfigured(url) {
+      return (
+        typeof url === 'string' &&
+        /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/i.test(url.trim())
+      );
+    }
+
+    function createSubmissionId() {
+      if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+        return window.crypto.randomUUID();
+      }
+      return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+    }
+
     fields.forEach(function (field) {
       const input = document.getElementById(field.id);
       if (!input) return;
@@ -426,8 +499,24 @@
       });
     });
 
+    // Listen for verified postMessage confirmation from Google Apps Script iframe
+    window.addEventListener('message', function (event) {
+      if (!isSubmitting || !activeSubmissionId) return;
+      if (!submitFrame || event.source !== submitFrame.contentWindow) return;
+      if (!TRUSTED_GAS_ORIGIN.test(event.origin)) return;
+
+      const data = event.data;
+      if (!data || data.type !== 'VANTERRA_LEAD_RESPONSE') return;
+      if (data.submissionId !== activeSubmissionId) return;
+
+      finishSubmission(Boolean(data.ok), data.ok ? MSG_SUCCESS : MSG_ERROR);
+    });
+
     contactForm.addEventListener('submit', function (event) {
       event.preventDefault();
+
+      // Prevent duplicate submission while a request is already in flight
+      if (isSubmitting) return;
 
       let firstInvalidInput = null;
       let isFormValid = true;
@@ -443,65 +532,75 @@
         }
       });
 
-      if (!statusBox) return;
-
       if (!isFormValid) {
-        statusBox.className = 'form-status is-visible form-status--error';
-        statusBox.textContent = 'Please review and complete all required fields highlighted above before submitting.';
-        if (copySummaryBtn) copySummaryBtn.hidden = true;
+        showStatus('error', 'Please review and complete all required fields highlighted above before submitting.');
         if (firstInvalidInput) {
           firstInvalidInput.focus();
         }
         return;
       }
 
+      // Honeypot check
+      if (websiteHoneypot && websiteHoneypot.value.trim() !== '') {
+        showStatus('error', MSG_ERROR);
+        return;
+      }
+
+      // Duplicate payload guard within current session
       const fullName = document.getElementById('fullName').value.trim();
       const companyName = document.getElementById('companyName').value.trim();
-      const emailAddress = document.getElementById('emailAddress').value.trim();
+      const emailAddress = document.getElementById('emailAddress').value.trim().toLowerCase();
       const phoneNumber = document.getElementById('phoneNumber').value.trim();
       const serviceVal = serviceSelect ? serviceSelect.value : '';
-      const sectorVal = sectorInput && sectorInput.value ? sectorInput.value : 'Not specified';
+      const sectorVal = sectorInput ? sectorInput.value : '';
       const msgVal = messageInput ? messageInput.value.trim() : '';
 
-      lastFormattedSummary =
-        'VANTERRA ENQUIRY BRIEF\n' +
-        'Full Name: ' + fullName + '\n' +
-        'Company Name: ' + companyName + '\n' +
-        'Email Address: ' + emailAddress + '\n' +
-        'Phone Number: ' + phoneNumber + '\n' +
-        'Sector: ' + sectorVal + '\n' +
-        'Service Interested In: ' + serviceVal + '\n' +
-        'Message: ' + msgVal;
+      const fingerprint = [
+        fullName,
+        companyName,
+        emailAddress,
+        phoneNumber,
+        serviceVal,
+        sectorVal,
+        msgVal
+      ].join('|');
 
-      statusBox.className = 'form-status is-visible form-status--notice';
-      statusBox.innerHTML = '';
-
-      const msgPara = document.createElement('p');
-      msgPara.textContent =
-        'Your enquiry inputs passed frontend validation. Live submission requires connecting a backend endpoint or form service integration; below is your validated enquiry brief ready to copy.';
-      statusBox.appendChild(msgPara);
-
-      const pre = document.createElement('pre');
-      pre.className = 'enquiry-summary-box';
-      pre.textContent = lastFormattedSummary;
-      statusBox.appendChild(pre);
-
-      if (copySummaryBtn) {
-        copySummaryBtn.hidden = false;
+      if (lastSubmittedFingerprint && fingerprint === lastSubmittedFingerprint) {
+        showStatus('error', 'This enquiry has already been submitted. Please update your details before submitting again.');
+        return;
       }
-    });
 
-    if (copySummaryBtn) {
-      copySummaryBtn.addEventListener('click', function () {
-        if (!lastFormattedSummary || !navigator.clipboard) return;
-        navigator.clipboard.writeText(lastFormattedSummary).then(function () {
-          const orig = copySummaryBtn.textContent;
-          copySummaryBtn.textContent = 'Enquiry Brief Copied';
-          setTimeout(function () {
-            copySummaryBtn.textContent = orig;
-          }, 2200);
-        });
-      });
-    }
+      // Require valid configured Google Apps Script Web App URL (no fake success)
+      if (!isEndpointConfigured(GOOGLE_APPS_SCRIPT_URL) || !submitFrame) {
+        console.warn('Google Apps Script Web App URL is not configured in js/main.js (GOOGLE_APPS_SCRIPT_URL).');
+        showStatus('error', MSG_ERROR);
+        return;
+      }
+
+      activeSubmissionId = createSubmissionId();
+      activeFingerprint = fingerprint;
+
+      if (submissionIdField) {
+        submissionIdField.value = activeSubmissionId;
+      }
+      if (clientOriginField) {
+        clientOriginField.value = window.location.origin || '';
+      }
+
+      contactForm.setAttribute('action', GOOGLE_APPS_SCRIPT_URL.trim());
+      contactForm.setAttribute('method', 'POST');
+      contactForm.setAttribute('target', 'vanterraSubmitFrame');
+
+      setSubmittingState(true);
+      showStatus('loading', MSG_LOADING);
+
+      submissionTimer = setTimeout(function () {
+        if (isSubmitting) {
+          finishSubmission(false, MSG_ERROR);
+        }
+      }, SUBMISSION_TIMEOUT_MS);
+
+      HTMLFormElement.prototype.submit.call(contactForm);
+    });
   }
 })();

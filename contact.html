@@ -18,7 +18,7 @@
     <div class="container header-inner">
       <a href="index.html" class="brand-link" aria-label="VANTERRA — Integrated Facility Services Home">
         <img
-          src="assets/logo/vanterra-logo.jpg"
+          src="assets/logo/logo.jpeg"
           alt="VANTERRA — Integrated Facility Services"
           class="brand-logo-img"
           width="174"
@@ -86,7 +86,7 @@
           <aside class="contact-info-panel arch-grid-bg prose-stack" data-reveal>
             <div class="contact-logo-frame">
               <img
-                src="assets/logo/vanterra-logo.jpg"
+                src="assets/logo/logo.jpeg"
                 alt="VANTERRA — Integrated Facility Services"
                 width="210"
                 height="70"
@@ -117,9 +117,9 @@
             </div>
 
             <div class="contact-placeholder-card">
-              <p class="contact-placeholder-label">Form Integration Notice</p>
+              <p class="contact-placeholder-label">Lead Management Integration</p>
               <p class="body-text" style="font-size: 0.9rem;">
-                This enquiry form performs frontend validation and builds a formatted brief ready to copy. A backend endpoint or form service integration is required for live submission delivery.
+                Submitted enquiries are validated and recorded directly into Vanterra's lead management sheet once the Google Apps Script Web App URL is configured.
               </p>
             </div>
           </aside>
@@ -128,7 +128,13 @@
             <span class="eyebrow">Service Enquiry</span>
             <h2 class="section-title" style="margin-bottom: 1.5rem;">Submit an Enquiry</h2>
 
-            <form id="contactForm" novalidate>
+            <form id="contactForm" method="POST" target="vanterraSubmitFrame" novalidate>
+              <input id="submissionIdField" name="submissionId" type="hidden" value="">
+              <input id="clientOriginField" name="clientOrigin" type="hidden" value="">
+              <div class="hp-field" aria-hidden="true">
+                <label for="websiteField">Website</label>
+                <input id="websiteField" name="website" type="text" tabindex="-1" autocomplete="off" value="">
+              </div>
               <div class="form-grid">
                 <div class="form-field form-field--full">
                   <span class="form-label">Facility Sector (Optional)</span>
@@ -253,13 +259,13 @@
                 </div>
 
                 <div class="form-field form-field--full form-actions-row">
-                  <button type="submit" class="btn btn--primary">Submit Enquiry</button>
-                  <button id="copyEnquiryBtn" type="button" class="btn btn--outline-dark btn--sm" hidden>Copy Validated Enquiry Brief</button>
+                  <button id="submitEnquiryBtn" type="submit" class="btn btn--primary">Submit Enquiry</button>
                 </div>
               </div>
 
               <div id="formStatus" class="form-status" role="status" aria-live="polite"></div>
             </form>
+            <iframe id="vanterraSubmitFrame" name="vanterraSubmitFrame" title="Enquiry submission response" hidden></iframe>
           </div>
         </div>
       </div>
@@ -306,7 +312,7 @@
         <div class="footer-brand-col">
           <a href="index.html" class="footer-brand-link" aria-label="VANTERRA — Integrated Facility Services">
             <img
-              src="assets/logo/vanterra-logo.jpg"
+              src="assets/logo/logo.jpeg"
               alt="VANTERRA — Integrated Facility Services"
               class="footer-brand-img"
               width="240"
