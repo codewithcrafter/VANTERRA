@@ -22,12 +22,6 @@ const CONFIG = {
   TIMEZONE: 'Asia/Kolkata',
   DEFAULT_STATUS: 'New',
   DEFAULT_SOURCE: 'Website Contact Form',
-  /**
-   * Restrict postMessage targetOrigin in production by listing your live site
-   * origin(s), e.g. ['https://www.vanterraservices.com', 'http://localhost:8765'].
-   * Keep '*' in the array only during initial testing if needed.
-   */
-  ALLOWED_CLIENT_ORIGINS: ['*'],
   ALLOWED_SERVICES: [
     '01. Manpower Services',
     '02. Security Services',
@@ -56,19 +50,19 @@ const HEADERS = [
  * Block GET requests from reading any spreadsheet data.
  */
 function doGet() {
-  return ContentService
-    .createTextOutput(JSON.stringify({ ok: false, message: 'Method not allowed.' }))
-    .setMimeType(ContentService.MimeType.JSON);
+  return buildJsonResponse({
+    ok: false,
+    message: 'Method not allowed.'
+  });
 }
 
 /**
- * Handle POST form submissions from the hidden iframe on contact.html
- * and respond via postMessage to the parent window.
+ * Handle POST form submissions via CORS-compatible ContentService JSON
+ * and append validated leads into Google Sheets.
  */
 function doPost(e) {
   const params = (e && e.parameter) ? e.parameter : {};
   const submissionId = normalizeSingleLine(params.submissionId || '', 80);
-  const clientOrigin = resolveTargetOrigin(params.clientOrigin || '');
 
   const lock = LockService.getScriptLock();
   let lockAcquired = false;
@@ -76,40 +70,46 @@ function doPost(e) {
   try {
     // 1. Honeypot spam protection (must be empty)
     if (params.website && String(params.website).trim() !== '') {
-      return buildIframeResponse({
+      return buildJsonResponse({
         ok: false,
         submissionId: submissionId,
         errorCode: 'INVALID_REQUEST'
-      }, clientOrigin);
+      });
     }
 
     // 2. Server-side validation
     const validated = validatePayload(params);
     if (!validated.valid) {
-      return buildIframeResponse({
+      return buildJsonResponse({
         ok: false,
         submissionId: submissionId,
         errorCode: 'VALIDATION_FAILED'
-      }, clientOrigin);
+      });
     }
 
     // 3. Acquire LockService to prevent simultaneous write conflicts
     lock.waitLock(15000);
     lockAcquired = true;
 
-    // 4. Prevent duplicate processing of the same submissionId
-    const cache = CacheService.getScriptCache();
-    if (submissionId) {
-      const cacheKey = 'sub_' + submissionId;
-      if (cache.get(cacheKey)) {
-        return buildIframeResponse({
-          ok: true,
-          submissionId: submissionId,
-          duplicateIgnored: true
-        }, clientOrigin);
-      }
-      cache.put(cacheKey, '1', 600);
+    // 4. Require submissionId & prevent duplicate processing
+    if (!submissionId || submissionId.length < 8) {
+      return buildJsonResponse({
+        ok: false,
+        submissionId: submissionId,
+        errorCode: 'INVALID_SUBMISSION_ID'
+      });
     }
+
+    const cache = CacheService.getScriptCache();
+    const cacheKey = 'sub_' + submissionId;
+    if (cache.get(cacheKey)) {
+      return buildJsonResponse({
+        ok: false,
+        submissionId: submissionId,
+        errorCode: 'DUPLICATE_SUBMISSION'
+      });
+    }
+    cache.put(cacheKey, '1', 600);
 
     // 5. Open spreadsheet and ensure header row exists
     if (!CONFIG.SPREADSHEET_ID || CONFIG.SPREADSHEET_ID === 'YOUR_GOOGLE_SPREADSHEET_ID_HERE') {
@@ -143,21 +143,22 @@ function doPost(e) {
     ];
 
     sheet.appendRow(rowValues);
+    SpreadsheetApp.flush();
 
-    return buildIframeResponse({
+    return buildJsonResponse({
       ok: true,
       submissionId: submissionId,
       leadId: leadId
-    }, clientOrigin);
+    });
 
   } catch (err) {
     // Log internally only; never expose internal details or sheet IDs to visitors
     console.error('Lead submission error:', err && err.message ? err.message : err);
-    return buildIframeResponse({
+    return buildJsonResponse({
       ok: false,
       submissionId: submissionId,
       errorCode: 'SERVER_ERROR'
-    }, clientOrigin);
+    });
   } finally {
     if (lockAcquired) {
       lock.releaseLock();
@@ -281,45 +282,19 @@ function sanitizeForSheet(value) {
 }
 
 /**
- * Resolve safe postMessage targetOrigin from CONFIG.ALLOWED_CLIENT_ORIGINS.
+ * Return structured JSON response via ContentService (CORS-enabled by Google Apps Script).
  */
-function resolveTargetOrigin(requestedOrigin) {
-  const clean = String(requestedOrigin || '').trim();
-  if (CONFIG.ALLOWED_CLIENT_ORIGINS.indexOf('*') !== -1) {
-    return /^https?:\/\/[^/]+$/i.test(clean) ? clean : '*';
-  }
-  if (CONFIG.ALLOWED_CLIENT_ORIGINS.indexOf(clean) !== -1) {
-    return clean;
-  }
-  return CONFIG.ALLOWED_CLIENT_ORIGINS[0] || '*';
-}
-
-/**
- * Build minimal HTML response inside the hidden iframe that posts
- * structured acknowledgement back to the parent window.
- */
-function buildIframeResponse(payload, targetOrigin) {
-  const safePayload = JSON.stringify({
-    type: 'VANTERRA_LEAD_RESPONSE',
+function buildJsonResponse(payload) {
+  const body = {
     ok: Boolean(payload.ok),
     submissionId: payload.submissionId || '',
     leadId: payload.leadId || '',
     errorCode: payload.errorCode || ''
-  });
-  const safeOrigin = JSON.stringify(targetOrigin || '*');
-
-  const html =
-    '<!DOCTYPE html><html><head><meta charset="UTF-8"></head><body>' +
-    '<script>' +
-    '(function(){' +
-    'var data=' + safePayload + ';' +
-    'var target=' + safeOrigin + ';' +
-    'try{if(window.parent&&window.parent!==window){window.parent.postMessage(data,target);}}catch(e){}' +
-    '})();' +
-    '</script>' +
-    '</body></html>';
-
-  return HtmlService
-    .createHtmlOutput(html)
-    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+  };
+  if (payload.message) {
+    body.message = payload.message;
+  }
+  return ContentService
+    .createTextOutput(JSON.stringify(body))
+    .setMimeType(ContentService.MimeType.JSON);
 }
