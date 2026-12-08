@@ -1,5 +1,5 @@
 /* ==========================================================================
-   VANTERRA — Integrated Facility Solutions
+   VANTERRA — Integrated Facility Services
    Responsive Breakpoints (1920px down to 360px)
    ========================================================================== */
 
@@ -17,6 +17,10 @@
 
   .hero-dock-item {
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .sectors-overview-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .mosaic-card,
@@ -76,6 +80,10 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .sectors-overview-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .sector-tab-list {
     border-right: none;
     border-bottom: var(--border-grey);
@@ -110,7 +118,8 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .about-highlights-strip {
+  .about-highlights-strip,
+  .about-sectors-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -159,7 +168,8 @@
     height: 48px;
   }
 
-  .hero-dock-grid {
+  .hero-dock-grid,
+  .sectors-overview-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 

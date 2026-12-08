@@ -1,5 +1,5 @@
 /**
- * VANTERRA — Integrated Facility Solutions
+ * VANTERRA — Integrated Facility Services
  * Vanilla JavaScript Interactions & Functional Modules
  */
 (function () {
