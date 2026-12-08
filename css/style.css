@@ -4,21 +4,22 @@
    ========================================================================== */
 
 :root {
-  /* Corporate Blue & Soft Ice-Blue Palette */
+  /* Corporate Blue & Sophisticated Blue-Grey Palette */
   --color-blue: #244B78;
   --color-blue-hover: #1C3C62;
   --color-navy: #172F4D;
   --color-navy-deep: #10233B;
   --color-obsidian: #010717; /* Seamless match for exact uploaded logo background */
-  --color-ice-blue: #EAF1F8;
-  --color-light-grey: #DFE8F2; /* Soft Blue Grey */
-  --color-cool-white: #F1F5FA; /* Cool Mist */
-  --color-soft-blue: #DFE8F2;
+  --color-ice-blue: #E7EEF6; /* Main Content Background */
+  --color-light-grey: #DCE6F0; /* Alternate Section Background */
+  --color-soft-highlight: #CAD9E9; /* Soft Highlight */
+  --color-cool-white: #F1F5FA; /* Crisp Secondary Panel Surface */
+  --color-soft-blue: #DCE6F0;
   --color-charcoal: #263342;
   --color-charcoal-soft: #465567;
   --color-white: #FFFFFF;
-  --color-border: #CBD7E6;
-  --color-soft-blue-line: rgba(36, 75, 120, 0.24);
+  --color-border: #C5D4E5;
+  --color-soft-blue-line: rgba(36, 75, 120, 0.25);
   --color-error: #9B2C2C;
   --color-error-bg: #FDF2F2;
 
@@ -622,18 +623,35 @@ textarea {
 
 .hero-brand-kicker {
   display: inline-flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.45rem 0.95rem;
-  background-color: rgba(16, 35, 59, 0.8);
-  border: 1px solid rgba(184, 206, 232, 0.35);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.3rem;
+  padding: 0.72rem 1.3rem;
+  background-color: rgba(16, 35, 59, 0.84);
+  border: 1px solid rgba(184, 206, 232, 0.4);
   font-family: var(--font-heading);
-  font-size: var(--text-xs);
-  font-weight: 700;
-  letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: var(--color-soft-blue);
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.35rem;
+}
+
+.hero-brand-wordmark {
+  display: block;
+  font-family: var(--font-heading);
+  font-size: clamp(1.75rem, 1.55rem + 0.85vw, 2.25rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: 0.2em;
+  color: var(--color-white);
+}
+
+.hero-brand-sub {
+  display: block;
+  font-family: var(--font-heading);
+  font-size: clamp(0.6875rem, 0.65rem + 0.15vw, 0.78rem);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0.22em;
+  color: #B8CEE8;
 }
 
 .hero-title {
@@ -1101,7 +1119,7 @@ textarea {
 }
 
 .sector-badge-card:hover {
-  background-color: var(--color-cool-white);
+  background-color: var(--color-soft-highlight);
   border-color: var(--color-blue);
   transform: translateY(-2px);
   box-shadow: var(--shadow-soft);
@@ -1217,7 +1235,7 @@ textarea {
 
 .sector-chip {
   padding: 0.42rem 0.85rem;
-  background-color: var(--color-soft-blue);
+  background-color: var(--color-soft-highlight);
   border: 1px solid var(--color-soft-blue-line);
   border-left: 3px solid var(--color-blue);
   font-family: var(--font-heading);
@@ -1350,7 +1368,7 @@ textarea {
 .meaning-banner {
   margin-top: 1.75rem;
   padding: 1.65rem 2rem;
-  background-color: var(--color-cool-white);
+  background-color: var(--color-soft-highlight);
   color: var(--color-charcoal);
   border: 1px solid var(--color-soft-blue-line);
   border-left: 4px solid var(--color-blue);
@@ -1918,7 +1936,7 @@ textarea {
 
 .service-sector-pill {
   padding: 0.34rem 0.78rem;
-  background-color: var(--color-soft-blue);
+  background-color: var(--color-soft-highlight);
   color: var(--color-navy);
   font-family: var(--font-heading);
   font-size: 0.72rem;
@@ -2184,14 +2202,14 @@ textarea.form-control {
 }
 
 .form-status--notice {
-  background-color: var(--color-soft-blue);
+  background-color: var(--color-soft-highlight);
   border: 1px solid var(--color-soft-blue-line);
   border-left: 3.5px solid var(--color-blue);
   color: var(--color-charcoal);
 }
 
 .form-status--loading {
-  background-color: var(--color-soft-blue);
+  background-color: var(--color-soft-highlight);
   border: 1px solid var(--color-soft-blue-line);
   border-left: 3.5px solid var(--color-blue);
   color: var(--color-navy);
