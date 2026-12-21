@@ -18,7 +18,7 @@ header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 /**
  * Server-side Google Apps Script Web App URL (never exposed to browser JS).
  */
-const VANTERRA_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzafaAFzUTKpmZJ1bVF5dbaDAQ1zCZ7XyOXwUVJMLvoDOFciKoAlPgUqbJUw0B2EKuHsw/exec';
+const VANTERRA_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzifnt0E_8vUXnXSVfJTG_YjbhB0yjPqeMXyuabKruVEV4eqPQncNffsiX4SXKMNX6Ukw/exec';
 
 const ALLOWED_SERVICES = [
     '01. Manpower Services',
