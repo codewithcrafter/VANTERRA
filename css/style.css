@@ -2518,15 +2518,97 @@ textarea.form-control {
 }
 
 /* ==========================================================================
-   Back-to-Top & Scroll Reveal
+   Floating Action Dock (Back-to-Top, Call & WhatsApp) & Scroll Reveal
    ========================================================================== */
-.back-to-top {
+.floating-dock {
   position: fixed;
   right: 1.5rem;
   bottom: 1.5rem;
   z-index: 950;
-  width: 46px;
-  height: 46px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.floating-action-btn {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: var(--color-white);
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 12px 28px rgba(16, 35, 59, 0.28);
+  transition:
+    transform var(--transition-fast),
+    background-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.floating-action-btn svg {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+}
+
+.floating-action-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 32px rgba(16, 35, 59, 0.36);
+}
+
+.floating-action-btn--call {
+  background-color: var(--color-blue);
+}
+
+.floating-action-btn--call:hover {
+  background-color: var(--color-blue-hover);
+}
+
+.floating-action-btn--whatsapp {
+  background-color: #25D366;
+}
+
+.floating-action-btn--whatsapp:hover {
+  background-color: #1EBE5D;
+}
+
+.floating-action-tooltip {
+  position: absolute;
+  right: calc(100% + 0.65rem);
+  top: 50%;
+  transform: translateY(-50%) translateX(4px);
+  padding: 0.38rem 0.72rem;
+  background-color: var(--color-navy);
+  color: var(--color-white);
+  border: 1px solid rgba(194, 211, 229, 0.25);
+  border-radius: var(--radius-xs);
+  font-family: var(--font-heading);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  box-shadow: var(--shadow-soft);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity var(--transition-fast), transform var(--transition-fast), visibility var(--transition-fast);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .floating-action-btn:hover .floating-action-tooltip,
+  .floating-action-btn:focus-visible .floating-action-tooltip {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(-50%) translateX(0);
+  }
+}
+
+.back-to-top {
+  width: 44px;
+  height: 44px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2538,6 +2620,7 @@ textarea.form-control {
   cursor: pointer;
   opacity: 0;
   visibility: hidden;
+  pointer-events: none;
   transform: translateY(10px);
   transition:
     opacity var(--transition-fast),
@@ -2549,6 +2632,7 @@ textarea.form-control {
 .back-to-top.is-visible {
   opacity: 1;
   visibility: visible;
+  pointer-events: auto;
   transform: translateY(0);
 }
 

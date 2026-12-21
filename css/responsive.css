@@ -239,10 +239,28 @@
     height: 66px;
   }
 
-  .back-to-top {
+  .floating-dock {
     right: 1rem;
     bottom: 1rem;
-    width: 42px;
-    height: 42px;
+    gap: 0.5rem;
+  }
+
+  .floating-action-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .floating-action-btn svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .floating-action-tooltip {
+    display: none;
+  }
+
+  .back-to-top {
+    width: 40px;
+    height: 40px;
   }
 }
