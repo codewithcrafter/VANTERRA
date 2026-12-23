@@ -22,6 +22,9 @@ const CONFIG = {
   TIMEZONE: 'Asia/Kolkata',
   DEFAULT_STATUS: 'New',
   DEFAULT_SOURCE: 'Website Contact Form',
+  NOTIFICATION_EMAIL: 'Vanterraifs@gmail.com',
+  NOTIFICATION_SUBJECT: 'New Website Enquiry Received \u2013 VANTERRA',
+  FAILED_EMAIL_QUEUE_KEY: 'VANTERRA_FAILED_EMAIL_QUEUE',
   ALLOWED_SERVICES: [
     '01. Manpower Services',
     '02. Security Services',
@@ -128,7 +131,7 @@ function doPost(e) {
       ? '[Sector: ' + validated.sector + ']\n\n' + validated.message
       : validated.message;
 
-    // 7. Append row safely with formula-injection protection
+    // 7. Append row safely with formula-injection protection and confirm insertion
     const rowValues = [
       leadId,
       istTimestamp,
@@ -142,13 +145,51 @@ function doPost(e) {
       CONFIG.DEFAULT_SOURCE
     ];
 
+    const rowsBefore = sheet.getLastRow();
     sheet.appendRow(rowValues);
     SpreadsheetApp.flush();
+    if (sheet.getLastRow() <= rowsBefore) {
+      throw new Error('Spreadsheet row insertion could not be confirmed.');
+    }
+
+    // 8. Send Gmail notification ONLY after confirmed spreadsheet insertion
+    const notificationLead = {
+      leadId: leadId,
+      istTimestamp: istTimestamp,
+      fullName: validated.fullName,
+      companyName: validated.companyName,
+      emailAddress: validated.emailAddress,
+      phoneNumber: validated.phoneNumber,
+      serviceInterest: validated.serviceInterest,
+      sector: validated.sector,
+      message: validated.message,
+      status: CONFIG.DEFAULT_STATUS,
+      source: CONFIG.DEFAULT_SOURCE
+    };
+
+    let emailSent = false;
+    let emailStatus = 'failed';
+    try {
+      sendLeadNotificationEmail(notificationLead);
+      emailSent = true;
+      emailStatus = 'sent';
+    } catch (emailErr) {
+      emailSent = false;
+      emailStatus = 'failed';
+      console.error(
+        'Lead saved (' + leadId + ') but Gmail notification failed:',
+        emailErr && emailErr.message ? emailErr.message : emailErr
+      );
+      queueFailedNotification(notificationLead);
+    }
 
     return buildJsonResponse({
       ok: true,
+      leadSaved: true,
       submissionId: submissionId,
-      leadId: leadId
+      leadId: leadId,
+      emailSent: emailSent,
+      emailStatus: emailStatus
     });
 
   } catch (err) {
@@ -156,7 +197,10 @@ function doPost(e) {
     console.error('Lead submission error:', err && err.message ? err.message : err);
     return buildJsonResponse({
       ok: false,
+      leadSaved: false,
       submissionId: submissionId,
+      emailSent: false,
+      emailStatus: 'not_attempted',
       errorCode: 'SERVER_ERROR'
     });
   } finally {
@@ -282,13 +326,202 @@ function sanitizeForSheet(value) {
 }
 
 /**
+ * Send branded corporate HTML lead notification to Vanterra's official Gmail.
+ */
+function sendLeadNotificationEmail(lead) {
+  const htmlBody = buildLeadNotificationHtml(lead);
+  const plainBody = buildLeadNotificationText(lead);
+
+  MailApp.sendEmail({
+    to: CONFIG.NOTIFICATION_EMAIL,
+    subject: CONFIG.NOTIFICATION_SUBJECT,
+    replyTo: lead.emailAddress,
+    name: 'VANTERRA Website Enquiry',
+    body: plainBody,
+    htmlBody: htmlBody
+  });
+}
+
+/**
+ * Build responsive HTML notification email using Deep Navy (#172F4D),
+ * Primary Blue (#244B78), and crisp White (#FFFFFF).
+ */
+function buildLeadNotificationHtml(lead) {
+  const sectorRow = lead.sector
+    ? '<tr>' +
+      '<td style="padding:10px 14px;border-bottom:1px solid #DCE6F0;font-weight:700;color:#172F4D;width:36%;background-color:#F5F8FC;">Facility Sector</td>' +
+      '<td style="padding:10px 14px;border-bottom:1px solid #DCE6F0;color:#263342;">' + escapeHtml(lead.sector) + '</td>' +
+      '</tr>'
+    : '';
+
+  const companyDisplay = lead.companyName ? escapeHtml(lead.companyName) : 'Not provided';
+  const safeMessageHtml = escapeHtml(lead.message).replace(/\n/g, '<br>');
+
+  return (
+    '<!DOCTYPE html>' +
+    '<html><body style="margin:0;padding:0;background-color:#E7EEF6;font-family:Arial,Helvetica,sans-serif;color:#263342;">' +
+    '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#E7EEF6;padding:24px 12px;">' +
+    '<tr><td align="center">' +
+    '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:640px;background-color:#FFFFFF;border:1px solid #C2D3E5;border-top:5px solid #244B78;">' +
+    '<tr><td style="background-color:#172F4D;padding:22px 24px;color:#FFFFFF;">' +
+    '<div style="font-size:12px;font-weight:700;letter-spacing:2.5px;color:#AFC4DA;text-transform:uppercase;">VANTERRA</div>' +
+    '<h1 style="margin:6px 0 0;font-size:20px;line-height:1.3;font-weight:700;color:#FFFFFF;">NEW WEBSITE ENQUIRY</h1>' +
+    '</td></tr>' +
+    '<tr><td style="padding:22px 24px;">' +
+    '<p style="margin:0 0 16px;font-size:14px;line-height:1.55;color:#263342;">A new enquiry has been submitted on the Vanterra website and saved in Google Sheets.</p>' +
+    '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;border:1px solid #DCE6F0;font-size:14px;">' +
+    '<tr><td style="padding:10px 14px;border-bottom:1px solid #DCE6F0;font-weight:700;color:#172F4D;width:36%;background-color:#F5F8FC;">Lead ID</td>' +
+    '<td style="padding:10px 14px;border-bottom:1px solid #DCE6F0;color:#244B78;font-weight:700;">' + escapeHtml(lead.leadId) + '</td></tr>' +
+    '<tr><td style="padding:10px 14px;border-bottom:1px solid #DCE6F0;font-weight:700;color:#172F4D;background-color:#F5F8FC;">Submission Date &amp; Time (IST)</td>' +
+    '<td style="padding:10px 14px;border-bottom:1px solid #DCE6F0;color:#263342;">' + escapeHtml(lead.istTimestamp) + '</td></tr>' +
+    '<tr><td style="padding:10px 14px;border-bottom:1px solid #DCE6F0;font-weight:700;color:#172F4D;background-color:#F5F8FC;">Customer Name</td>' +
+    '<td style="padding:10px 14px;border-bottom:1px solid #DCE6F0;color:#263342;font-weight:600;">' + escapeHtml(lead.fullName) + '</td></tr>' +
+    '<tr><td style="padding:10px 14px;border-bottom:1px solid #DCE6F0;font-weight:700;color:#172F4D;background-color:#F5F8FC;">Company Name</td>' +
+    '<td style="padding:10px 14px;border-bottom:1px solid #DCE6F0;color:#263342;">' + companyDisplay + '</td></tr>' +
+    '<tr><td style="padding:10px 14px;border-bottom:1px solid #DCE6F0;font-weight:700;color:#172F4D;background-color:#F5F8FC;">Phone Number</td>' +
+    '<td style="padding:10px 14px;border-bottom:1px solid #DCE6F0;"><a href="tel:' + escapeHtml(lead.phoneNumber) + '" style="color:#244B78;font-weight:600;text-decoration:none;">' + escapeHtml(lead.phoneNumber) + '</a></td></tr>' +
+    '<tr><td style="padding:10px 14px;border-bottom:1px solid #DCE6F0;font-weight:700;color:#172F4D;background-color:#F5F8FC;">Email Address</td>' +
+    '<td style="padding:10px 14px;border-bottom:1px solid #DCE6F0;"><a href="mailto:' + escapeHtml(lead.emailAddress) + '" style="color:#244B78;font-weight:600;text-decoration:none;">' + escapeHtml(lead.emailAddress) + '</a></td></tr>' +
+    '<tr><td style="padding:10px 14px;border-bottom:1px solid #DCE6F0;font-weight:700;color:#172F4D;background-color:#F5F8FC;">Service Interested In</td>' +
+    '<td style="padding:10px 14px;border-bottom:1px solid #DCE6F0;color:#263342;">' + escapeHtml(lead.serviceInterest) + '</td></tr>' +
+    sectorRow +
+    '<tr><td style="padding:10px 14px;border-bottom:1px solid #DCE6F0;font-weight:700;color:#172F4D;vertical-align:top;background-color:#F5F8FC;">Message</td>' +
+    '<td style="padding:10px 14px;border-bottom:1px solid #DCE6F0;color:#263342;line-height:1.55;">' + safeMessageHtml + '</td></tr>' +
+    '<tr><td style="padding:10px 14px;border-bottom:1px solid #DCE6F0;font-weight:700;color:#172F4D;background-color:#F5F8FC;">Source</td>' +
+    '<td style="padding:10px 14px;border-bottom:1px solid #DCE6F0;color:#263342;">' + escapeHtml(lead.source) + '</td></tr>' +
+    '<tr><td style="padding:10px 14px;font-weight:700;color:#172F4D;background-color:#F5F8FC;">Lead Status</td>' +
+    '<td style="padding:10px 14px;color:#244B78;font-weight:700;">' + escapeHtml(lead.status) + '</td></tr>' +
+    '</table>' +
+    '</td></tr>' +
+    '<tr><td style="background-color:#172F4D;padding:14px 24px;font-size:12px;color:#AFC4DA;">' +
+    'VANTERRA \u2014 Integrated Facility Services | Automated Website Lead Notification' +
+    '</td></tr>' +
+    '</table>' +
+    '</td></tr></table></body></html>'
+  );
+}
+
+/**
+ * Plain-text fallback body for email clients that disable HTML rendering.
+ */
+function buildLeadNotificationText(lead) {
+  const lines = [
+    'VANTERRA - NEW WEBSITE ENQUIRY',
+    '========================================',
+    'Lead ID: ' + lead.leadId,
+    'Submission Date & Time (IST): ' + lead.istTimestamp,
+    'Customer Name: ' + lead.fullName,
+    'Company Name: ' + (lead.companyName || 'Not provided'),
+    'Phone Number: ' + lead.phoneNumber,
+    'Email Address: ' + lead.emailAddress,
+    'Service Interested In: ' + lead.serviceInterest
+  ];
+  if (lead.sector) {
+    lines.push('Facility Sector: ' + lead.sector);
+  }
+  lines.push(
+    'Message:',
+    lead.message,
+    '----------------------------------------',
+    'Source: ' + lead.source,
+    'Lead Status: ' + lead.status
+  );
+  return lines.join('\n');
+}
+
+/**
+ * Escape HTML special characters so customer text cannot inject markup.
+ */
+function escapeHtml(value) {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+/**
+ * Safely store failed notification payloads in ScriptProperties so they can
+ * be retried later without creating duplicate spreadsheet rows.
+ */
+function queueFailedNotification(lead) {
+  try {
+    const props = PropertiesService.getScriptProperties();
+    const existingRaw = props.getProperty(CONFIG.FAILED_EMAIL_QUEUE_KEY);
+    const queue = existingRaw ? JSON.parse(existingRaw) : [];
+    const list = Array.isArray(queue) ? queue : [];
+    list.push(lead);
+    if (list.length > 25) {
+      list.splice(0, list.length - 25);
+    }
+    props.setProperty(CONFIG.FAILED_EMAIL_QUEUE_KEY, JSON.stringify(list));
+  } catch (queueErr) {
+    console.error('Unable to queue failed notification:', queueErr && queueErr.message ? queueErr.message : queueErr);
+  }
+}
+
+/**
+ * Manual / time-triggered safe retry helper for any queued failed notifications.
+ */
+function retryFailedLeadNotifications() {
+  const props = PropertiesService.getScriptProperties();
+  const raw = props.getProperty(CONFIG.FAILED_EMAIL_QUEUE_KEY);
+  if (!raw) {
+    console.log('No failed email notifications pending retry.');
+    return { retried: 0, remaining: 0 };
+  }
+
+  const queue = JSON.parse(raw);
+  if (!Array.isArray(queue) || queue.length === 0) {
+    props.deleteProperty(CONFIG.FAILED_EMAIL_QUEUE_KEY);
+    return { retried: 0, remaining: 0 };
+  }
+
+  const stillFailing = [];
+  let retried = 0;
+
+  for (let i = 0; i < queue.length; i += 1) {
+    const item = queue[i];
+    try {
+      sendLeadNotificationEmail(item);
+      retried += 1;
+    } catch (err) {
+      console.error('Retry failed for lead ' + (item && item.leadId ? item.leadId : '?') + ':', err && err.message ? err.message : err);
+      stillFailing.push(item);
+    }
+  }
+
+  if (stillFailing.length > 0) {
+    props.setProperty(CONFIG.FAILED_EMAIL_QUEUE_KEY, JSON.stringify(stillFailing));
+  } else {
+    props.deleteProperty(CONFIG.FAILED_EMAIL_QUEUE_KEY);
+  }
+
+  return { retried: retried, remaining: stillFailing.length };
+}
+
+/**
+ * Run this once inside the Google Apps Script editor to grant MailApp OAuth
+ * permission before publishing a new Web App deployment version.
+ */
+function authorizeMailPermissions() {
+  const remainingQuota = MailApp.getRemainingDailyQuota();
+  console.log('MailApp authorized. Remaining daily quota:', remainingQuota);
+  return remainingQuota;
+}
+
+/**
  * Return structured JSON response via ContentService (CORS-enabled by Google Apps Script).
  */
 function buildJsonResponse(payload) {
   const body = {
     ok: Boolean(payload.ok),
+    leadSaved: Boolean(payload.leadSaved),
     submissionId: payload.submissionId || '',
     leadId: payload.leadId || '',
+    emailSent: Boolean(payload.emailSent),
+    emailStatus: payload.emailStatus || 'not_attempted',
     errorCode: payload.errorCode || ''
   };
   if (payload.message) {

@@ -247,23 +247,35 @@ if ($curlErrno !== 0 || !is_string($rawResponse) || $httpStatus < 200 || $httpSt
 // 7. Strictly validate JSON confirmation from Apps Script (never trust HTTP 200 alone)
 $upstream = json_decode($rawResponse, true);
 $upstreamLeadId = is_array($upstream) ? trim((string) ($upstream['leadId'] ?? '')) : '';
-if (
-    !is_array($upstream) ||
-    !isset($upstream['ok']) ||
-    $upstream['ok'] !== true ||
-    ($upstream['submissionId'] ?? '') !== $submissionId ||
-    $upstreamLeadId === ''
-) {
+$leadSaved = is_array($upstream) &&
+    isset($upstream['ok']) &&
+    $upstream['ok'] === true &&
+    (!isset($upstream['leadSaved']) || $upstream['leadSaved'] === true) &&
+    ($upstream['submissionId'] ?? '') === $submissionId &&
+    $upstreamLeadId !== '';
+
+if (!$leadSaved) {
     respondJson(502, [
         'ok' => false,
+        'leadSaved' => false,
         'submissionId' => $submissionId,
+        'emailSent' => false,
+        'emailStatus' => 'not_attempted',
         'errorCode' => 'UPSTREAM_REJECTED',
         'message' => 'Lead storage did not confirm insertion.',
     ]);
 }
 
+$upstreamEmailStatus = isset($upstream['emailStatus']) ? trim((string) $upstream['emailStatus']) : '';
+$emailSent = isset($upstream['emailSent']) ? ($upstream['emailSent'] === true) : ($upstreamEmailStatus === 'sent');
+$emailStatus = $emailSent ? 'sent' : ($upstreamEmailStatus === 'failed' ? 'failed' : 'not_confirmed');
+
 respondJson(200, [
     'ok' => true,
+    'leadSaved' => true,
     'submissionId' => $submissionId,
     'leadId' => $upstreamLeadId,
+    'emailSent' => $emailSent,
+    'emailStatus' => $emailStatus,
+    'status' => $emailSent ? 'LEAD_SAVED_AND_NOTIFIED' : 'LEAD_SAVED_EMAIL_FAILED',
 ]);

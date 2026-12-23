@@ -557,14 +557,17 @@
         })
         .then(function (result) {
           const data = result.data;
-          if (
+          const isLeadSaved = Boolean(
             result.ok &&
             data &&
             data.ok === true &&
+            data.leadSaved !== false &&
             data.submissionId === submissionId &&
             typeof data.leadId === 'string' &&
             data.leadId !== ''
-          ) {
+          );
+
+          if (isLeadSaved) {
             lastSubmittedFingerprint = fingerprint;
             showStatus('success', MSG_SUCCESS);
             contactForm.reset();
