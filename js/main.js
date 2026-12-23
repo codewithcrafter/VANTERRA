@@ -12,6 +12,7 @@
   const navToggle = document.getElementById('navToggle');
   const mobileDrawer = document.getElementById('mobileDrawer');
   const backToTop = document.getElementById('backToTop');
+  const backToBottom = document.getElementById('backToBottom');
   const heroSection = document.querySelector('.hero-cinema');
 
   if (heroSection) {
@@ -30,14 +31,19 @@
       header.classList.toggle('is-scrolled', scrollY > 28);
     }
 
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+
     if (scrollProgress) {
-      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
       const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollY / docHeight) * 100)) : 0;
       scrollProgress.style.width = pct.toFixed(2) + '%';
     }
 
     if (backToTop) {
       backToTop.classList.toggle('is-visible', scrollY > 420);
+    }
+
+    if (backToBottom) {
+      backToBottom.classList.toggle('is-visible', docHeight > 240 && scrollY < docHeight - 240);
     }
   }
 
@@ -99,13 +105,24 @@
   })();
 
   /**
-   * 4. Back to Top Smooth Scroll
+   * 4. Back to Top & Back to Bottom Smooth Scroll
    */
   if (backToTop) {
     backToTop.addEventListener('click', function () {
       const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       window.scrollTo({
         top: 0,
+        behavior: prefersReducedMotion ? 'auto' : 'smooth'
+      });
+    });
+  }
+
+  if (backToBottom) {
+    backToBottom.addEventListener('click', function () {
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      window.scrollTo({
+        top: maxScroll,
         behavior: prefersReducedMotion ? 'auto' : 'smooth'
       });
     });
